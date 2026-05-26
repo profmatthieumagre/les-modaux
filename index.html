@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Modaux — CPGE Anglais</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2eb; --bg2: #edeae0; --ink: #1a1814; --ink2: #4a4640; --ink3: #8a8480;
+    --accent: #c8411a; --accent2: #e8631e; --gold: #b8890a; --green: #2a7a4a;
+    --blue: #1a4a8a; --purple: #6a3a8a; --teal: #1a7a6a;
+    --card: #faf8f4; --border: #d8d4ca;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.65; }
+
+  nav { background: var(--ink); padding: 0 2rem; display: flex; align-items: center; gap: 2rem; height: 52px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+  nav .logo { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--accent2); white-space: nowrap; }
+  nav .nav-links { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  nav .nav-links::-webkit-scrollbar { display: none; }
+  nav a.nav-link { color: #c8c4bc; text-decoration: none; font-size: .78rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 0 1rem; height: 52px; display: flex; align-items: center; border-bottom: 2px solid transparent; transition: all .2s; white-space: nowrap; }
+  nav a.nav-link:hover { color: #fff; border-bottom-color: var(--accent2); }
+  nav a.nav-link.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+
+  .hero { background: var(--ink); color: #f5f2eb; padding: 4rem 2rem 3rem; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content:''; position:absolute; inset:0; background: repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(200,65,26,.04) 40px,rgba(200,65,26,.04) 41px); }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem,5vw,3.2rem); margin-bottom: .5rem; position: relative; }
+  .hero h1 em { font-style: italic; color: var(--accent2); }
+  .hero p { max-width: 620px; margin: 0 auto; color: #a8a49c; font-size: .95rem; position: relative; }
+  .hero .tag { display: inline-block; background: var(--accent); color: #fff; font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .7rem; border-radius: 2px; margin-bottom: 1rem; position: relative; }
+
+  .progress-bar { background: var(--bg2); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border); font-size: .8rem; color: var(--ink3); }
+  .progress-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .5s ease; width: 0%; }
+  .progress-label { font-weight: 600; color: var(--accent); min-width: 3rem; text-align: right; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .module-tabs { display: flex; gap: .5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .module-tab { padding: .5rem 1.2rem; border: 2px solid var(--border); background: var(--card); border-radius: 4px; font-size: .82rem; font-weight: 600; cursor: pointer; color: var(--ink2); transition: all .2s; }
+  .module-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .module-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .module-panel { display: none; }
+  .module-panel.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .section-header { margin-bottom: 1.5rem; }
+  .section-header .eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: .3rem; }
+  .section-header h2 { font-family: 'DM Serif Display', serif; font-size: 1.8rem; line-height: 1.2; }
+  .section-header p { color: var(--ink2); margin-top: .5rem; font-size: .93rem; }
+
+  .explain-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; padding: 1.4rem 1.6rem; margin-bottom: 1.2rem; }
+  .explain-card.blue { border-left-color: var(--blue); }
+  .explain-card.purple { border-left-color: var(--purple); }
+  .explain-card h3 { font-family: 'DM Serif Display', serif; font-size: 1.15rem; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+  .explain-card h3 .num { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; font-family: 'DM Sans', sans-serif; font-weight: 700; flex-shrink: 0; color: #fff; }
+  .explain-card h3 .num.red { background: var(--accent); }
+  .explain-card h3 .num.blue { background: var(--blue); }
+  .explain-card h3 .num.purple { background: var(--purple); }
+  .explain-card p { color: var(--ink2); font-size: .92rem; margin-top: .4rem; }
+  .explain-card .ex { margin-top: .7rem; font-size: .91rem; color: var(--ink2); }
+  .explain-card .ex em { color: var(--ink3); font-style: italic; }
+  .explain-card .ex strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: .87rem; }
+
+  /* BIG MODAL TABLE */
+  .modal-grid { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: .83rem; }
+  .modal-grid th { background: var(--ink); color: #f5f2eb; padding: .65rem .9rem; text-align: left; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; }
+  .modal-grid td { padding: .75rem .9rem; border-bottom: 1px solid var(--border); background: var(--card); vertical-align: top; line-height: 1.5; }
+  .modal-grid tr:nth-child(even) td { background: var(--bg2); }
+  .modal-grid .modal-name { font-family: 'JetBrains Mono', monospace; font-size: .9rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .modal-grid .meaning { font-weight: 600; color: var(--ink); font-size: .82rem; }
+  .modal-grid .meaning2 { color: var(--ink3); font-size: .78rem; font-style: italic; }
+  .modal-grid em { font-style: italic; color: var(--ink3); font-size: .81rem; }
+  .modal-grid strong { color: var(--blue); }
+
+  /* FORMATION TABLE */
+  .formation-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .83rem; background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .formation-table th { background: var(--ink); color: #f5f2eb; padding: .65rem .9rem; text-align: left; font-size: .73rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+  .formation-table td { padding: .8rem .9rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--ink2); line-height: 1.5; }
+  .formation-table tr:last-child td { border-bottom: none; }
+  .formation-table tr:hover td { background: var(--bg2); }
+  .formation-table .fl { font-weight: 600; color: var(--ink); }
+  .formation-table code { font-family: 'JetBrains Mono', monospace; background: var(--bg2); padding: .1rem .35rem; border-radius: 3px; font-size: .81rem; color: var(--accent); font-weight: 600; }
+  .formation-table em { font-style: italic; color: var(--ink3); font-size: .8rem; }
+
+  /* GROUP BADGES */
+  .group-row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 1.5rem; }
+  .group-badge { display: flex; flex-direction: column; align-items: center; padding: .7rem 1rem; border-radius: 6px; min-width: 100px; font-size: .82rem; font-weight: 600; border: 2px solid; }
+  .group-badge .modal-tag { font-family: 'JetBrains Mono', monospace; font-size: .95rem; font-weight: 700; margin-bottom: .2rem; }
+  .group-badge .label { font-size: .72rem; font-weight: 500; text-align: center; }
+  .gb-cap { background: #eef4ff; border-color: var(--blue); color: var(--blue); }
+  .gb-pos { background: #fff5f0; border-color: var(--accent); color: var(--accent); }
+  .gb-adv { background: #f0fff8; border-color: var(--green); color: var(--green); }
+  .gb-fut { background: #f8f0ff; border-color: var(--purple); color: var(--purple); }
+  .gb-cond { background: #fffbf0; border-color: var(--gold); color: var(--gold); }
+
+  .tip-box { background: #fffbf0; border: 1px solid #e8d080; border-left: 4px solid var(--gold); border-radius: 6px; padding: 1rem 1.3rem; margin: 1rem 0 1.5rem; font-size: .88rem; color: #5a4a10; display: flex; gap: .7rem; align-items: flex-start; }
+  .tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: .1rem; }
+
+  .warn-box { background: #fff5f0; border: 1px solid #f0b090; border-left: 4px solid var(--accent); border-radius: 6px; padding: 1rem 1.3rem; margin: 1rem 0 1.5rem; font-size: .88rem; color: #5a2010; display: flex; gap: .7rem; }
+
+  h3.synth-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; margin: 1.5rem 0 .8rem; color: var(--blue); }
+
+  .synth-table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; font-size: .84rem; }
+  .synth-table th { background: var(--blue); color: #fff; padding: .65rem 1rem; text-align: left; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+  .synth-table td { padding: .75rem 1rem; border-bottom: 1px solid var(--border); background: var(--card); vertical-align: middle; }
+  .synth-table tr:last-child td { border-bottom: none; }
+  .synth-table .ftag { font-family: 'JetBrains Mono', monospace; font-size: .77rem; background: var(--bg2); color: var(--blue); font-weight: 600; padding: .15rem .5rem; border-radius: 3px; white-space: nowrap; }
+  .synth-table em { color: var(--ink3); font-style: italic; font-size: .82rem; }
+
+  .exercise-block { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 2rem; }
+  .exercise-header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: .9rem 1.4rem; display: flex; align-items: center; gap: .8rem; }
+  .exercise-header .step-badge { background: var(--ink); color: #f5f2eb; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .65rem; border-radius: 3px; }
+  .exercise-header h4 { font-size: .9rem; font-weight: 600; }
+  .exercise-body { padding: 1.4rem; }
+
+  .quiz-item { margin-bottom: 1.4rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--border); }
+  .quiz-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .quiz-item .q-num { font-size: .72rem; font-weight: 700; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; margin-bottom: .3rem; }
+  .quiz-item .q-text { font-size: .92rem; color: var(--ink); margin-bottom: .5rem; line-height: 1.5; }
+  .quiz-item .q-hint { font-size: .78rem; color: var(--ink3); font-style: italic; margin-bottom: .6rem; }
+
+  .mcq-options { display: flex; flex-direction: column; gap: .4rem; margin-bottom: .5rem; }
+  .mcq-opt { display: flex; align-items: center; gap: .6rem; padding: .5rem .9rem; border: 2px solid var(--border); border-radius: 4px; cursor: pointer; transition: all .2s; font-size: .88rem; color: var(--ink2); background: var(--bg); }
+  .mcq-opt:hover { border-color: var(--accent); color: var(--ink); background: #fff; }
+  .mcq-opt.selected { border-color: var(--accent); background: #fff5f2; color: var(--accent); }
+  .mcq-opt.correct { border-color: var(--green); background: #f0fff4; color: var(--green); }
+  .mcq-opt.incorrect { border-color: #c0392b; background: #fff5f5; color: #c0392b; }
+
+  .blank-input { font-family: 'JetBrains Mono', monospace; font-size: .88rem; border: 2px solid var(--border); background: var(--bg); border-radius: 4px; padding: .3rem .6rem; min-width: 200px; color: var(--ink); outline: none; transition: border-color .2s; }
+  .blank-input:focus { border-color: var(--accent); }
+  .blank-input.correct { border-color: var(--green); background: #f0fff4; }
+  .blank-input.incorrect { border-color: #c0392b; background: #fff5f5; }
+
+  .theme-input { width: 100%; border: 2px solid var(--border); border-radius: 4px; padding: .6rem .8rem; font-family: 'JetBrains Mono', monospace; font-size: .85rem; color: var(--ink); background: var(--bg); resize: vertical; min-height: 56px; outline: none; transition: border-color .2s; line-height: 1.5; }
+  .theme-input:focus { border-color: var(--accent); }
+
+  .feedback { margin-top: .5rem; font-size: .82rem; padding: .4rem .8rem; border-radius: 4px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #f0fff4; color: #2a7a4a; border-left: 3px solid var(--green); }
+  .feedback.ko { background: #fff5f5; color: #c0392b; border-left: 3px solid #c0392b; }
+  .feedback .al { font-weight: 600; }
+
+  .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1.3rem; border-radius: 4px; font-size: .84rem; font-weight: 600; cursor: pointer; border: none; transition: all .2s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-ghost { background: transparent; border: 2px solid var(--border); color: var(--ink2); }
+  .btn-ghost:hover { border-color: var(--ink2); color: var(--ink); }
+  .btn-group { display: flex; gap: .6rem; margin-top: 1rem; flex-wrap: wrap; }
+
+  .score-block { text-align: center; padding: 1.5rem; border-top: 1px solid var(--border); display: none; }
+  .score-block.show { display: block; }
+  .score-number { font-family: 'DM Serif Display', serif; font-size: 3rem; color: var(--accent); line-height: 1; }
+  .score-label { font-size: .85rem; color: var(--ink3); margin-top: .3rem; }
+  .score-msg { font-size: .92rem; font-weight: 600; margin-top: .5rem; }
+
+  .divider { border: none; border-top: 2px solid var(--border); margin: 2.5rem 0; }
+  .module-nav { display: flex; justify-content: space-between; margin-top: 2.5rem; gap: 1rem; }
+
+  @media (max-width:600px) {
+    .container { padding: 1.5rem 1rem 3rem; }
+    .hero { padding: 2.5rem 1.2rem 2rem; }
+    .modal-grid { font-size: .76rem; }
+    .modal-grid td, .modal-grid th { padding: .55rem .5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">CPGE Anglais</div>
+  <div class="nav-links">
+    <a href="#" class="nav-link active" onclick="showMod('intro',this)">Intro & Formation</a>
+    <a href="#" class="nav-link" onclick="showMod('present',this)">Modaux au présent</a>
+    <a href="#" class="nav-link" onclick="showMod('passe',this)">Modaux au passé</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="tag">Langue · Grammaire</div>
+  <h1>Les <em>Modaux</em></h1>
+  <p>Invariables, puissants, incontournables. Ce qui compte, c'est de se poser les bonnes questions : situation d'actualité ou passée ? Quelle nuance veux-tu exprimer ?</p>
+</div>
+
+<div class="progress-bar">
+  <span>Progression globale</span>
+  <div class="progress-track"><div class="progress-fill" id="globalProgress"></div></div>
+  <span class="progress-label" id="progressLabel">0%</span>
+</div>
+
+<div class="container">
+
+  <div class="module-tabs">
+    <button class="module-tab active" onclick="showMod('intro',this)">① Intro & Formation</button>
+    <button class="module-tab" onclick="showMod('present',this)">② Modaux au présent</button>
+    <button class="module-tab" onclick="showMod('passe',this)">③ Modaux au passé</button>
+  </div>
+
+  <!-- ═══════════════════════════════════ MODULE 1 — INTRO ═══ -->
+  <div id="mod-intro" class="module-panel active">
+
+    <div class="section-header">
+      <div class="eyebrow">Module 1 — Ce qu'il faut savoir d'abord</div>
+      <h2>À quoi ça sert ? À quoi ça ressemble ?</h2>
+      <p>Un modal sert à donner son avis sur la relation entre un sujet et un verbe. Il <em>modifie</em> cette relation — capacité, probabilité, obligation, permission…</p>
+    </div>
+
+    <div class="explain-card">
+      <h3><span class="num red">!</span> La règle d'or : les modaux sont invariables</h3>
+      <p>Contrairement aux verbes ordinaires, les modaux ne changent jamais de forme. CAN reste CAN, MUST reste MUST — à toutes les personnes, sans exception. Pas de -S à la 3ème personne, pas d'-ED, rien.</p>
+      <div class="ex">
+        <em>She <strong>can</strong> swim.</em> — pas de "she cans"<br>
+        <em>They <strong>must</strong> leave.</em> — pas de "they musts"
+      </div>
+    </div>
+
+    <div class="explain-card blue">
+      <h3><span class="num blue">1</span> Structure : Modal + base verbale</h3>
+      <p>Le modal est toujours suivi de la <strong>base verbale</strong> (infinitif sans TO). Jamais de -ED, jamais de -S, jamais de TO.</p>
+      <div class="ex">
+        ✅ <em>She <strong>should work</strong> harder.</em><br>
+        ❌ <em>She should to work harder.</em><br>
+        ❌ <em>She should works harder.</em>
+      </div>
+    </div>
+
+    <h3 class="synth-title">📋 Formation — Affirmatif / Négatif / Interrogatif</h3>
+    <table class="formation-table">
+      <tr><th>Affirmatif</th><th>Négatif</th><th>Interrogatif</th></tr>
+      <tr><td><em>I <code>CAN</code> dance.</em></td><td><em>I <code>cannot / can't</code> dance.</em></td><td><em><code>Can</code> you dance?</em></td></tr>
+      <tr><td><em>He <code>COULD</code> die.</em></td><td><em>He <code>couldn't</code> die.</em></td><td><em><code>Could</code> he die?</em></td></tr>
+      <tr><td><em>They <code>MAY</code> come later.</em></td><td><em>They <code>may not</code> come later.</em></td><td><em><code>May</code> they come?</em></td></tr>
+      <tr><td><em>She <code>MIGHT</code> feel sad.</em></td><td><em>She <code>mightn't</code> feel sad.</em></td><td><em><code>Might</code> she feel sad?</em></td></tr>
+      <tr><td><em>We <code>MUST</code> be careful.</em></td><td><em>We <code>mustn't</code> be careful.</em></td><td><em><code>Must</code> we be careful?</em></td></tr>
+      <tr><td><em>You <code>SHALL</code> suffer.</em></td><td><em>You <code>shan't</code> suffer.</em></td><td><em><code>Shall</code> I suffer?</em></td></tr>
+      <tr><td><em>We <code>SHOULD</code> listen.</em></td><td><em>We <code>shouldn't</code> listen.</em></td><td><em><code>Should</code> we listen?</em></td></tr>
+      <tr><td><em>I <code>WILL</code> tell you later.</em></td><td><em>I <code>won't</code> tell you later.</em></td><td><em><code>Will</code> you tell me later?</em></td></tr>
+      <tr><td><em>I <code>WOULD</code> like a cup of tea.</em></td><td><em>I <code>wouldn't</code> like that.</em></td><td><em><code>Would</code> you like some tea?</em></td></tr>
+    </table>
+
+    <h3 class="synth-title">🗂️ Les grands groupes — pour s'y retrouver</h3>
+    <div class="group-row">
+      <div class="group-badge gb-cap"><span class="modal-tag">CAN · COULD</span><span class="label">Capacité</span></div>
+      <div class="group-badge gb-pos"><span class="modal-tag">MAY · MIGHT · MUST</span><span class="label">Possibilité / Probabilité</span></div>
+      <div class="group-badge gb-adv"><span class="modal-tag">SHOULD</span><span class="label">Conseil / Recommandation</span></div>
+      <div class="group-badge gb-fut"><span class="modal-tag">SHALL · WILL</span><span class="label">Futur / Intention</span></div>
+      <div class="group-badge gb-cond"><span class="modal-tag">WOULD</span><span class="label">Conditionnel / Politesse</span></div>
+    </div>
+
+    <div class="tip-box">
+      <span class="tip-icon">💡</span>
+      <div>Les classer par groupes aide à choisir rapidement. <strong>Capacité</strong> → CAN/COULD. <strong>Conseil</strong> → SHOULD. <strong>Possibilité/probabilité</strong> → MAY/MIGHT/MUST. <strong>Futur</strong> → SHALL/WILL. <strong>Condition/politesse</strong> → WOULD.</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-header">
+      <div class="eyebrow">Exercices · Module 1</div>
+      <h2>Formation & structure</h2>
+    </div>
+
+    <div class="exercise-block">
+      <div class="exercise-header">
+        <span class="step-badge">Formation</span>
+        <h4>Identifier la structure correcte</h4>
+      </div>
+      <div class="exercise-body">
+        <div id="ex-intro-formation"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkFormation('intro')">Vérifier</button>
+          <button class="btn btn-ghost" onclick="resetFormation('intro')">Recommencer</button>
+        </div>
+        <div class="score-block" id="score-intro-formation"></div>
+      </div>
+    </div>
+
+    <div class="module-nav">
+      <span></span>
+      <button class="btn btn-primary" onclick="showMod('present',document.querySelectorAll('.module-tab')[1])">Suivant : Modaux au présent →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ MODULE 2 — PRÉSENT ═ -->
+  <div id="mod-present" class="module-panel">
+
+    <div class="section-header">
+      <div class="eyebrow">Module 2 — Situation d'actualité</div>
+      <h2>Les modaux au présent</h2>
+      <p>On commente quelque chose qui est vrai, pertinent ou en cours <em>maintenant</em>. Structure : <strong>Modal + base verbale</strong>.</p>
+    </div>
+
+    <div class="explain-card">
+      <h3><span class="num red">!</span> La question à se poser</h3>
+      <p>Ce que je commente, est-ce <strong>d'actualité</strong> ? Est-ce que ça concerne le présent, quelque chose de vrai maintenant ou une intention future ? Si oui → modal + base verbale.</p>
+    </div>
+
+    <h3 class="synth-title">📋 Quel modal pour dire quoi ?</h3>
+    <table class="modal-grid">
+      <tr><th>Modal</th><th>Signification</th><th>Exemple</th><th>Traduction</th></tr>
+      <tr>
+        <td><span class="modal-tag">CAN</span></td>
+        <td><span class="meaning">La capacité</span><br><span class="meaning2">je peux / je sais</span></td>
+        <td><em>I can play the piano.</em><br><em>He can't believe he won.</em></td>
+        <td>Je sais jouer du piano.<br>Il n'arrive pas à croire qu'il a gagné.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">COULD</span></td>
+        <td><span class="meaning">L'éventualité / suggestion</span><br><span class="meaning2">je pourrais</span></td>
+        <td><em>You could help him.</em></td>
+        <td>Tu pourrais l'aider.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">MAY</span></td>
+        <td><span class="meaning">L'autorisation</span><br><span class="meaning2">j'ai le droit de</span></td>
+        <td><em>You may start writing.</em></td>
+        <td>Vous pouvez commencer à écrire.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">MAY</span></td>
+        <td><span class="meaning">La possibilité 50/50</span><br><span class="meaning2">peut-être que oui, peut-être que non</span></td>
+        <td><em>He may tell her everything.</em></td>
+        <td>Il va peut-être tout lui dire.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">MIGHT</span></td>
+        <td><span class="meaning">Possibilité plus faible</span><br><span class="meaning2">peut-être, mais peu probable</span></td>
+        <td><em>They might be lost.</em></td>
+        <td>Ils sont peut-être perdus.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">MUST</span></td>
+        <td><span class="meaning">La nécessité / obligation</span><br><span class="meaning2">il faut, je dois</span></td>
+        <td><em>You must listen to your dad.</em><br><em>He mustn't win.</em></td>
+        <td>Tu dois écouter ton père.<br>Il ne doit pas gagner.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">MUST</span></td>
+        <td><span class="meaning">La probabilité</span><br><span class="meaning2">sûrement que…</span></td>
+        <td><em>He must be really disappointed.</em></td>
+        <td>Il doit sûrement être déçu.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">SHALL</span></td>
+        <td><span class="meaning">Suggestion formelle</span></td>
+        <td><em>Shall we go?</em></td>
+        <td>Allons-y.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">SHOULD</span></td>
+        <td><span class="meaning">Le conseil / la recommandation</span><br><span class="meaning2">je devrais</span></td>
+        <td><em>They should work more.</em></td>
+        <td>Ils devraient travailler davantage.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">WILL</span></td>
+        <td><span class="meaning">Intention / promesse / futur</span></td>
+        <td><em>I will think about it.</em><br><em>I will never forget you.</em></td>
+        <td>Je vais y réfléchir.<br>Je ne t'oublierai jamais.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">WOULD</span></td>
+        <td><span class="meaning">Politesse / demande</span></td>
+        <td><em>Would you like a cup of tea?</em></td>
+        <td>Voudriez-vous une tasse de thé ?</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">WOULD</span></td>
+        <td><span class="meaning">Conditionnel / hypothèse</span></td>
+        <td><em>If I had money, I would buy a boat.</em></td>
+        <td>Si j'avais de l'argent, j'achèterais un bateau.</td>
+      </tr>
+    </table>
+
+    <div class="tip-box">
+      <span class="tip-icon">💡</span>
+      <div><strong>MAY vs MIGHT vs MUST pour estimer une probabilité :</strong><br>
+      <strong>MUST</strong> = c'est probable, presque sûr. <em>He must be tired — he worked all night.</em><br>
+      <strong>MAY</strong> = 50/50, peut-être. <em>She may be at home.</em><br>
+      <strong>MIGHT</strong> = possible mais peu probable. <em>He might come, but I doubt it.</em></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-header">
+      <div class="eyebrow">Exercices · Module 2</div>
+      <h2>Let's practise!</h2>
+    </div>
+
+    <div class="exercise-block">
+      <div class="exercise-header">
+        <span class="step-badge">Formation</span>
+        <h4>Situation donnée — choisir le bon modal</h4>
+      </div>
+      <div class="exercise-body">
+        <div id="ex-present-formation"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkFormation('present')">Vérifier</button>
+          <button class="btn btn-ghost" onclick="resetFormation('present')">Recommencer</button>
+        </div>
+        <div class="score-block" id="score-present-formation"></div>
+      </div>
+    </div>
+
+    <div class="exercise-block">
+      <div class="exercise-header">
+        <span class="step-badge">Application</span>
+        <h4>Situation à élucider — trouver le bon modal</h4>
+      </div>
+      <div class="exercise-body">
+        <div id="ex-present-appli"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkAppli('present')">Vérifier</button>
+          <button class="btn btn-ghost" onclick="resetAppli('present')">Recommencer</button>
+        </div>
+        <div class="score-block" id="score-present-appli"></div>
+      </div>
+    </div>
+
+    <div class="exercise-block">
+      <div class="exercise-header">
+        <span class="step-badge">Thème grammatical</span>
+        <h4>Traduire sans aide</h4>
+      </div>
+      <div class="exercise-body">
+        <div id="ex-present-theme"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="revealTheme('present')">Voir les corrections</button>
+          <button class="btn btn-ghost" onclick="resetTheme('present')">Recommencer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-nav">
+      <button class="btn btn-ghost" onclick="showMod('intro',document.querySelectorAll('.module-tab')[0])">← Intro & Formation</button>
+      <button class="btn btn-primary" onclick="showMod('passe',document.querySelectorAll('.module-tab')[2])">Suivant : Modaux au passé →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ MODULE 3 — PASSÉ ═══ -->
+  <div id="mod-passe" class="module-panel">
+
+    <div class="section-header">
+      <div class="eyebrow">Module 3 — Situation non ou plus d'actualité</div>
+      <h2>Les modaux au passé</h2>
+      <p>On commente quelque chose qui s'est passé, qui n'est plus d'actualité, ou qu'il est trop tard pour changer. Structure : <strong>Modal + HAVE + participe passé</strong>.</p>
+    </div>
+
+    <div class="explain-card purple">
+      <h3><span class="num purple">!</span> Le principe</h3>
+      <p>Si la situation est dans le passé, on juxtapose <strong>HAVE</strong> au modal. Le verbe qui suit passe au <strong>participe passé</strong>. Les éléments du modal et de HAVE restent invariables.</p>
+      <div class="ex">
+        Présent : <em>You <strong>should listen</strong> to me.</em> → Tu devrais m'écouter.<br>
+        Passé : <em>You <strong>should have listened</strong> to me.</em> → Tu aurais dû m'écouter.
+      </div>
+    </div>
+
+    <h3 class="synth-title">📋 Formation — Modal + have + participe passé</h3>
+    <table class="formation-table">
+      <tr><th>Affirmatif</th><th>Négatif</th><th>Interrogatif</th></tr>
+      <tr><td><em>He <code>could have died</code>.</em></td><td><em>He <code>couldn't have known</code>.</em></td><td><em><code>Could he have saved</code> her?</em></td></tr>
+      <tr><td><em>They <code>may have forgotten</code>.</em></td><td><em>They <code>may not have understood</code>.</em></td><td><em><code>May he have forgotten</code>?</em></td></tr>
+      <tr><td><em>She <code>might have felt</code> embarrassed.</em></td><td><em>She <code>mightn't have found</code> him.</em></td><td><em><code>Might we have misunderstood</code>?</em></td></tr>
+      <tr><td><em>You <code>must have done</code> something.</em></td><td><em>He <code>can't have forgotten</code>.</em></td><td><em><code>Can I have left</code> my wallet there?</em></td></tr>
+      <tr><td><em>We <code>should have listened</code>.</em></td><td><em>We <code>shouldn't have listened</code>.</em></td><td><em><code>Should we have listened</code>?</em></td></tr>
+      <tr><td><em>She <code>will have moved</code> in.</em></td><td><em>She <code>won't have changed</code> her mind.</em></td><td><em><code>Will she have changed</code>?</em></td></tr>
+      <tr><td><em>I <code>would have done</code> it earlier.</em></td><td><em>I <code>wouldn't have found</code> them.</em></td><td><em><code>Would they have made</code> another one?</em></td></tr>
+    </table>
+
+    <h3 class="synth-title">📋 Quel modal + have pour dire quoi ?</h3>
+    <table class="modal-grid">
+      <tr><th>Structure</th><th>Signification</th><th>Exemple</th><th>Traduction</th></tr>
+      <tr>
+        <td><span class="modal-tag">can't have + pp</span></td>
+        <td><span class="meaning">Incrédulité</span><br><span class="meaning2">ce n'est pas possible</span></td>
+        <td><em>He can't have forgotten.</em></td>
+        <td>Il ne peut pas avoir oublié.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">could have + pp</span></td>
+        <td><span class="meaning">Éventualité dans le passé</span><br><span class="meaning2">j'aurais pu…</span></td>
+        <td><em>You could have died.</em></td>
+        <td>Tu aurais pu mourir.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">may have + pp</span></td>
+        <td><span class="meaning">Possibilité 50/50 dans le passé</span><br><span class="meaning2">il a peut-être…</span></td>
+        <td><em>They may have forgotten their appointment.</em></td>
+        <td>Ils ont peut-être oublié leur rendez-vous.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">might have + pp</span></td>
+        <td><span class="meaning">Possibilité faible dans le passé</span><br><span class="meaning2">il a peut-être, mais peu probable</span></td>
+        <td><em>He might have changed his mind.</em></td>
+        <td>Il a peut-être changé d'avis.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">must have + pp</span></td>
+        <td><span class="meaning">Probabilité dans le passé</span><br><span class="meaning2">il a sûrement…</span></td>
+        <td><em>They must have lost their keys.</em></td>
+        <td>Ils ont sûrement perdu leurs clés.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">should have + pp</span></td>
+        <td><span class="meaning">Regret / reproche</span><br><span class="meaning2">j'aurais dû / je n'aurais pas dû</span></td>
+        <td><em>You should have listened to your teacher.</em></td>
+        <td>Tu aurais dû écouter ton professeur.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">will have + pp</span></td>
+        <td><span class="meaning">Futur antérieur</span><br><span class="meaning2">il aura…</span></td>
+        <td><em>He will have disappeared by then.</em></td>
+        <td>Il aura disparu d'ici là.</td>
+      </tr>
+      <tr>
+        <td><span class="modal-tag">would have + pp</span></td>
+        <td><span class="meaning">Conditionnel passé</span><br><span class="meaning2">j'aurais…</span></td>
+        <td><em>If I had bought a boat, I would have sailed around the world.</em></td>
+        <td>Si j'avais acheté un bateau, j'aurais navigué autour du monde.</td>
+      </tr>
+    </table>
+
+    <div class="tip-box">
+      <span class="tip-icon">💡</span>
+      <div><strong>MAY HAVE / MIGHT HAVE / MUST HAVE — graduer la probabilité dans le passé :</strong><br>
+      <strong>MUST HAVE</strong> = très probable. <em>He must have taken the wrong train.</em><br>
+      <strong>MAY HAVE</strong> = 50/50. <em>She may have forgotten.</em><br>
+      <strong>MIGHT HAVE</strong> = peu probable. <em>He might have survived, but we're not sure.</em></div>
+    </div>
+
+    <div class="warn-box">
+      <span class="tip-icon">⚠️</span>
+      <div><strong>Attention aux verbes irréguliers !</strong> Le verbe qui suit HAVE est toujours au participe passé.<br>
+      <em>should have <strong>gone</strong></em> (pas "should have went")<br>
+      <em>could have <strong>taken</strong></em> (pas "could have took")</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-header">
+      <div class="eyebrow">Exercices · Module 3</div>
+      <h2>Let's practise!</h2>
+    </div>
+
+    <div class="exercise-block">
+      <div class="exercise-header">
+        <span class="step-badge">Formation</span>
+        <h4>Situation donnée — choisir le bon modal passé</h4>
+      </div>
+      <div class="exercise-body">
+        <div id="ex-passe-formation"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkFormation('passe')">Vérifier</button>
+          <button class="btn btn-ghost" onclick="resetFormation('passe')">Recommencer</button>
+        </div>
+        <div class="score-block" id="score-passe-formation"></div>
+      </div>
+    </div>
+
+    <div class="exercise-block">
+      <div class="exercise-header">
+        <span class="step-badge">Application</span>
+        <h4>Situation à élucider — trouver le bon modal passé</h4>
+      </div>
+      <div class="exercise-body">
+        <div id="ex-passe-appli"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkAppli('passe')">Vérifier</button>
+          <button class="btn btn-ghost" onclick="resetAppli('passe')">Recommencer</button>
+        </div>
+        <div class="score-block" id="score-passe-appli"></div>
+      </div>
+    </div>
+
+    <div class="exercise-block">
+      <div class="exercise-header">
+        <span class="step-badge">Thème grammatical</span>
+        <h4>Traduire sans aide</h4>
+      </div>
+      <div class="exercise-body">
+        <div id="ex-passe-theme"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="revealTheme('passe')">Voir les corrections</button>
+          <button class="btn btn-ghost" onclick="resetTheme('passe')">Recommencer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-nav">
+      <button class="btn btn-ghost" onclick="showMod('present',document.querySelectorAll('.module-tab')[1])">← Modaux au présent</button>
+      <span></span>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const DATA = {
+  intro: {
+    formation: [
+      { q:"Laquelle de ces phrases est CORRECTE ?", opts:["She musts leave now.","She must to leave now.","She must leave now.","She must leaving now."], ans:2 },
+      { q:"Forme négative correcte de WILL :", opts:["willn't","will not / won't","don't will","not will"], ans:1 },
+      { q:"Forme interrogative correcte de SHOULD :", opts:["Should you listen?","Do you should listen?","You should listen?","Are you should listen?"], ans:0 },
+      { q:"Laquelle est INCORRECTE ?", opts:["He can swim well.","They might come later.","She coulds help us.","I would like some tea."], ans:2 },
+      { q:"Forme négative de CAN :", opts:["can not / cannot / can't","don't can","cann't","no can"], ans:0 },
+      { q:"Après un modal, le verbe est toujours :", opts:["à l'infinitif avec TO","à la base verbale sans TO","au participe passé","au gérondif (-ING)"], ans:1 },
+      { q:"Laquelle est CORRECTE ?", opts:["You should to work harder.","You should works harder.","You should working harder.","You should work harder."], ans:3 },
+      { q:"MIGHT est la forme passée de :", opts:["MUST","WILL","MAY","WOULD"], ans:2 },
+    ]
+  },
+
+  present: {
+    formation: [
+      { q:"« Je ne sais pas nager. » → Modal + signification :", opts:["I don't can swim. (CAN = capacité)","I can't swim. (CAN = capacité)","I mustn't swim. (MUST = obligation)","I shouldn't swim. (SHOULD = conseil)"], ans:1 },
+      { q:"« Il devrait réfléchir avant de parler. » →", opts:["He must think before talking.","He can think before talking.","He should think before talking.","He will think before talking."], ans:2 },
+      { q:"« Il faut qu'il vienne avec nous ! » →", opts:["He should come with us.","He must come with us.","He may come with us.","He could come with us."], ans:1 },
+      { q:"« Puis-je vous aider ? » (autorisation formelle) →", opts:["Can I help you?","Will I help you?","May I help you?","Should I help you?"], ans:2 },
+      { q:"« Il pourrait les protéger. » (éventualité) →", opts:["He must protect them.","He could protect them.","He will protect them.","He should protect them."], ans:1 },
+      { q:"« Elle est peut-être en colère. » (50/50) →", opts:["She must be angry.","She could be angry.","She should be angry.","She may be angry."], ans:3 },
+      { q:"« Je m'occuperai du chien. » (intention / promesse) →", opts:["I would take care of the dog.","I should take care of the dog.","I will take care of the dog.","I may take care of the dog."], ans:2 },
+      { q:"« Si j'avais plus d'argent, je partirais. » →", opts:["If I had more money, I will leave.","If I had more money, I would leave.","If I had more money, I could leave.","If I had more money, I should leave."], ans:1 },
+    ],
+    appli: [
+      { fr:"Tu devrais étudier plus pour l'examen.", hint:"Conseil / recommandation", ans:"You should study more for the exam.", accept:["should study"] },
+      { fr:"Il ne peut pas venir à la réunion aujourd'hui.", hint:"Capacité / impossibilité", ans:"He can't come to the meeting today.", accept:["can't come","cannot come"] },
+      { fr:"On pourrait aller au cinéma ce soir.", hint:"Suggestion / éventualité", ans:"We could go to the cinema tonight.", accept:["could go"] },
+      { fr:"Il doit se sentir très mal en ce moment.", hint:"Probabilité dans le présent", ans:"He must be feeling very bad right now.", accept:["must be","must feel"] },
+      { fr:"Ils hésitent peut-être à dire la vérité.", hint:"Possibilité (peu probable)", ans:"They might hesitate to tell the truth.", accept:["might hesitate","may hesitate"] },
+      { fr:"S'il pleuvait, la route serait dangereuse.", hint:"Conditionnel présent", ans:"If it rained, the road would be dangerous.", accept:["would be"] },
+      { fr:"Vous ne passerez point !", hint:"Interdiction formelle et littéraire", ans:"You shall not pass!", accept:["shall not pass","shan't pass"] },
+      { fr:"Il faut que tu prennes un parapluie, au cas où.", hint:"Nécessité / obligation", ans:"You must take an umbrella, just in case.", accept:["must take"] },
+    ],
+    theme: [
+      { fr:"Tu devrais étudier plus pour l'examen.", ans:"You should study more for the exam." },
+      { fr:"Il faut que tu prennes un parapluie, au cas où.", ans:"You must take an umbrella with you, just in case." },
+      { fr:"Il ne peut pas venir à la réunion aujourd'hui.", ans:"He can't / cannot come to the meeting today." },
+      { fr:"On pourrait aller au cinéma ce soir.", ans:"We could go to the cinema tonight." },
+      { fr:"Est-ce que tu comptes l'appeler ?", ans:"Will you call him / her?" },
+      { fr:"S'il pleuvait, la route serait dangereuse.", ans:"If it rained, the road would be dangerous." },
+      { fr:"Vous ne passerez point !", ans:"You shall not / shan't pass!" },
+      { fr:"Ils hésitent peut-être à dire la vérité.", ans:"They might / may hesitate to tell the truth." },
+    ]
+  },
+
+  passe: {
+    formation: [
+      { q:"« Elle a peut-être oublié de fermer la porte. » →", opts:["She should have forgotten to lock the door.","She may have forgotten to lock the door.","She must have forgotten to lock the door.","She could have forgotten to lock the door."], ans:1 },
+      { q:"« Il aurait dû réfléchir avant de décider. » →", opts:["He could have thought before deciding.","He must have thought before deciding.","He should have thought before deciding.","He might have thought before deciding."], ans:2 },
+      { q:"« Tu aurais pu te blesser ! » (éventualité) →", opts:["You should have hurt yourself.","You might have hurt yourself.","You could have hurt yourself.","You must have hurt yourself."], ans:2 },
+      { q:"« Il n'a pas pu lui faire ça ! » (incrédulité) →", opts:["He shouldn't have done that to her.","He couldn't have done that to her.","He can't have done that to her.","He wouldn't have done that to her."], ans:2 },
+      { q:"« Ils ont sûrement perdu leurs clés. » (probabilité) →", opts:["They may have lost their keys.","They might have lost their keys.","They should have lost their keys.","They must have lost their keys."], ans:3 },
+      { q:"« Il aura obtenu son permis d'ici là. » (futur antérieur) →", opts:["He should have got his licence by then.","He must have got his licence by then.","He will have got his licence by then.","He would have got his licence by then."], ans:2 },
+      { q:"« Ils l'auraient prévenu s'ils avaient été au courant. » →", opts:["They should have warned him if they had known.","They could have warned him if they had known.","They might have warned him if they had known.","They would have warned him if they had known."], ans:3 },
+      { q:"Laquelle est INCORRECTE ?", opts:["She might have taken the wrong train.","He could have told the truth.","They should have went earlier.","I must have left my keys at home."], ans:2 },
+    ],
+    appli: [
+      { fr:"Elle a peut-être oublié de fermer la porte à clé.", hint:"Possibilité dans le passé (50/50)", ans:"She may have forgotten to lock the door.", accept:["may have forgotten","might have forgotten"] },
+      { fr:"Il aurait dû réfléchir avant de décider.", hint:"Regret / reproche", ans:"He should have thought before deciding.", accept:["should have thought","should have reflected"] },
+      { fr:"Tu aurais pu te blesser !", hint:"Éventualité dans le passé", ans:"You could have hurt yourself!", accept:["could have hurt"] },
+      { fr:"Il ne peut pas avoir dit ça !", hint:"Incrédulité totale", ans:"He can't have said that!", accept:["can't have said","cannot have said"] },
+      { fr:"Elle a sûrement trouvé un meilleur emploi.", hint:"Probabilité dans le passé", ans:"She must have found a better job.", accept:["must have found"] },
+      { fr:"Tu aurais dû saisir cette chance.", hint:"Regret / reproche", ans:"You should have seized that opportunity.", accept:["should have seized","should have taken"] },
+      { fr:"J'aurais pu mourir — j'ai eu beaucoup de chance.", hint:"Éventualité dans le passé", ans:"I could have died — I was very lucky.", accept:["could have died"] },
+      { fr:"Ils ont peut-être choisi autre chose.", hint:"Possibilité dans le passé (peu probable)", ans:"They might have chosen something else.", accept:["might have chosen","may have chosen"] },
+    ],
+    theme: [
+      { fr:"Il n'aurait jamais dû la quitter.", ans:"He should never have left her." },
+      { fr:"Je n'aurais jamais imaginé ça de lui.", ans:"I would never have imagined that of him." },
+      { fr:"Ils ont peut-être choisi autre chose.", ans:"They may / might have chosen something else." },
+      { fr:"Il ne peut pas avoir dit ça !", ans:"He can't / cannot have said that!" },
+      { fr:"Michael aurait pu l'en empêcher.", ans:"Michael could have stopped him." },
+      { fr:"Elles n'ont peut-être pas pris le bon train.", ans:"They may / might not have taken the right train." },
+      { fr:"Elle n'aurait jamais fait ça !", ans:"She would never have done that!" },
+      { fr:"Ils ont sûrement trouvé une solution.", ans:"They must have found a solution." },
+    ]
+  }
+};
+
+// ── NAV ──────────────────────────────────────────────────────
+function showMod(mod, triggerEl) {
+  document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.module-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('mod-' + mod).classList.add('active');
+  if (triggerEl) {
+    if (triggerEl.classList.contains('module-tab')) triggerEl.classList.add('active');
+    else {
+      const idx = ['intro','present','passe'].indexOf(mod);
+      document.querySelectorAll('.module-tab')[idx].classList.add('active');
+      triggerEl.classList.add('active');
+    }
+  }
+  return false;
+}
+
+// ── RENDER ───────────────────────────────────────────────────
+function renderFormation(mod) {
+  const c = document.getElementById('ex-' + mod + '-formation');
+  if (!c || c.dataset.rendered) return;
+  c.dataset.rendered = '1';
+  c.innerHTML = DATA[mod].formation.map((item, i) => `
+    <div class="quiz-item">
+      <div class="q-num">Question ${i+1}</div>
+      <div class="q-text">${item.q}</div>
+      <div class="mcq-options">
+        ${item.opts.map((o, j) => `<label class="mcq-opt" data-q="${i}" data-opt="${j}" onclick="selectMcq(this)"><span>${o}</span></label>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${mod}-formation-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function renderAppli(mod) {
+  const c = document.getElementById('ex-' + mod + '-appli');
+  if (!c || c.dataset.rendered) return;
+  c.dataset.rendered = '1';
+  c.innerHTML = DATA[mod].appli.map((item, i) => `
+    <div class="quiz-item">
+      <div class="q-num">Phrase ${i+1}</div>
+      <div class="q-text">${item.fr}</div>
+      <div class="q-hint">💭 ${item.hint}</div>
+      <input class="blank-input" id="appli-${mod}-${i}" placeholder="ta réponse…" autocomplete="off" spellcheck="false">
+      <div class="feedback" id="fb-${mod}-appli-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function renderTheme(mod) {
+  const c = document.getElementById('ex-' + mod + '-theme');
+  if (!c || c.dataset.rendered) return;
+  c.dataset.rendered = '1';
+  c.innerHTML = DATA[mod].theme.map((item, i) => `
+    <div class="quiz-item">
+      <div class="q-num">Phrase ${i+1}</div>
+      <div class="q-text" style="font-style:italic;color:var(--ink2)">${item.fr}</div>
+      <textarea class="theme-input" id="theme-${mod}-${i}" placeholder="Ta traduction…" rows="2"></textarea>
+      <div class="feedback" id="fb-${mod}-theme-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function selectMcq(el) {
+  const q = el.dataset.q;
+  document.querySelectorAll(`[data-q="${q}"]`).forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── CHECK ────────────────────────────────────────────────────
+function checkFormation(mod) {
+  const items = DATA[mod].formation;
+  let correct = 0;
+  items.forEach((item, i) => {
+    const opts = document.querySelectorAll(`[data-q="${i}"]`);
+    const fb = document.getElementById('fb-' + mod + '-formation-' + i);
+    let chosen = null;
+    opts.forEach(o => { if (o.classList.contains('selected')) chosen = parseInt(o.dataset.opt); });
+    opts.forEach(o => o.classList.remove('correct','incorrect'));
+    if (chosen === null) { fb.className='feedback show ko'; fb.innerHTML='Sélectionne une réponse.'; return; }
+    if (chosen === item.ans) { opts[chosen].classList.add('correct'); fb.className='feedback show ok'; fb.innerHTML='✓ Correct !'; correct++; }
+    else { opts[chosen].classList.add('incorrect'); opts[item.ans].classList.add('correct'); fb.className='feedback show ko'; fb.innerHTML=`✗ Réponse correcte : <span class="al">${item.opts[item.ans]}</span>`; }
+  });
+  showScore('score-' + mod + '-formation', correct, items.length);
+  updateProgress();
+}
+
+function checkAppli(mod) {
+  const items = DATA[mod].appli;
+  let correct = 0;
+  items.forEach((item, i) => {
+    const input = document.getElementById('appli-' + mod + '-' + i);
+    const fb = document.getElementById('fb-' + mod + '-appli-' + i);
+    const val = input.value.trim().toLowerCase().replace(/['']/g,"'");
+    const ok = item.accept.some(a => val.includes(a.toLowerCase().replace(/['']/g,"'")));
+    if (ok) { input.className='blank-input correct'; fb.className='feedback show ok'; fb.innerHTML='✓ Correct !'; correct++; }
+    else { input.className='blank-input incorrect'; fb.className='feedback show ko'; fb.innerHTML=`✗ Réponse attendue : <span class="al">${item.ans}</span>`; }
+  });
+  showScore('score-' + mod + '-appli', correct, items.length);
+  updateProgress();
+}
+
+function revealTheme(mod) {
+  DATA[mod].theme.forEach((item, i) => {
+    const fb = document.getElementById('fb-' + mod + '-theme-' + i);
+    fb.className='feedback show ok';
+    fb.innerHTML=`<span class="al">Correction :</span> ${item.ans}`;
+  });
+}
+
+function resetFormation(mod) { const c=document.getElementById('ex-'+mod+'-formation'); c.dataset.rendered=''; renderFormation(mod); document.getElementById('score-'+mod+'-formation').className='score-block'; }
+function resetAppli(mod) { const c=document.getElementById('ex-'+mod+'-appli'); c.dataset.rendered=''; renderAppli(mod); document.getElementById('score-'+mod+'-appli').className='score-block'; }
+function resetTheme(mod) { const c=document.getElementById('ex-'+mod+'-theme'); c.dataset.rendered=''; renderTheme(mod); }
+
+function showScore(id, correct, total) {
+  const el = document.getElementById(id);
+  const pct = Math.round(correct/total*100);
+  const msg = pct>=80?'🎉 Excellent ! Continue comme ça.':pct>=60?'👍 Pas mal ! Revois les erreurs.':'💪 Relis le cours et recommence.';
+  el.className='score-block show';
+  el.innerHTML=`<div class="score-number">${correct}/${total}</div><div class="score-label">${pct}% de bonnes réponses</div><div class="score-msg">${msg}</div>`;
+}
+
+function updateProgress() {
+  const ok = document.querySelectorAll('.feedback.ok').length;
+  const total = Object.values(DATA).reduce((s,m) => s + (m.formation?.length||0) + (m.appli?.length||0) + (m.theme?.length||0), 0);
+  const pct = Math.min(100, Math.round(ok/total*100));
+  document.getElementById('globalProgress').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = pct+'%';
+}
+
+window.onload = function() {
+  ['intro','present','passe'].forEach(mod => {
+    renderFormation(mod);
+    if (DATA[mod].appli) renderAppli(mod);
+    if (DATA[mod].theme) renderTheme(mod);
+  });
+};
+</script>
+</body>
+</html>
